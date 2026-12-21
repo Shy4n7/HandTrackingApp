@@ -1,94 +1,53 @@
-# Real-Time Hand Tracking Module ✋
+# Hand Tracking App
 
-[![Python](https://img.shields.io/badge/python-3.x-blue.svg)](https://www.python.org/)
-[![Mediapipe](https://img.shields.io/badge/Mediapipe-Solution-orange.svg)](https://google.github.io/mediapipe/)
-[![OpenCV](https://img.shields.io/badge/OpenCV-Vision-green.svg)](https://opencv.org/)
+**Real-time hand tracking from a webcam: finds 21 landmarks per hand and draws the skeleton, using MediaPipe and OpenCV.**
 
-A robust and modular hand tracking application capable of detecting 21 3D hand landmarks in real-time. Designed as a foundational module for gesture control projects and computer vision applications.
+![Two hands tracked with landmarks and skeleton drawn](docs/demo.gif)
 
-## 🎯 Features
+*Recorded by running the app on frames built from MediaPipe's public sample hand photos, not a live webcam.*
 
-- **High Performance**: Runs at 60+ FPS on standard CPUs
-- **Multi-Hand Support**: Detects and tracks multiple hands simultaneously
-- **21 Landmark Points**: Precise tracking of knuckles, fingertips, and wrist
-- **Modular Design**: Easy to import and use in other projects
-- **Visual Debugging**: Real-time skeleton drawing and landmark highlighting
+## Features
 
-## 🚀 Quick Start
+- Tracks up to two hands at once with 21 landmarks each
+- Draws the hand skeleton on the live video
+- Highlights the tip of the index finger, the usual starting point for a gesture pointer
+- Runs locally on the CPU
 
-### Prerequisites
+## Tech stack
 
-```bash
-Python 3.7+
-Webcam
-```
+Python, MediaPipe Hands, OpenCV
 
-### Installation
+## How to run
+
+You need Python 3.9 to 3.12 and a webcam. The pinned MediaPipe version has no build for Python 3.13 or newer.
 
 ```bash
-# Clone repository
 git clone https://github.com/Shy4n7/HandTrackingApp.git
 cd HandTrackingApp
-
-# Install dependencies
 pip install -r requirements.txt
-# Or manually: pip install opencv-python mediapipe
-```
-
-### Usage
-
-**Run as standalone app:**
-```bash
 python src/hand_tracking_app.py
 ```
 
-**Use as a module in your code:**
-```python
-from HandTrackingModule import HandDetector
-import cv2
+Press `Esc` to quit.
 
-detector = HandDetector()
-cap = cv2.VideoCapture(0)
+## How it works
 
-while True:
-    success, img = cap.read()
-    img = detector.findHands(img)
-    lmList = detector.findPosition(img)
-    
-    if len(lmList) != 0:
-        print(lmList[4]) # Print tip of thumb position
-        
-    cv2.imshow("Image", img)
-    cv2.waitKey(1)
-```
+1. OpenCV reads a frame, mirrors it, and converts it from BGR to RGB.
+2. MediaPipe finds the palm, then predicts 21 landmarks for each hand, as positions between 0 and 1.
+3. The app draws the skeleton and converts landmark 8 (index fingertip) to pixels to mark it.
 
-## 🛠️ Tech Stack
+## Results
 
-- **Language**: Python
-- **Framework**: Google Mediapipe
-- **Library**: OpenCV (cv2)
+No accuracy or speed benchmark has been run for this project.
 
-## 🎓 Skills Demonstrated
+## What I learned
 
-- Computer Vision Fundamentals
-- Modular Software Design
-- Real-time Performance Optimization
-- API Integration (Mediapipe)
-- Geometric Transformation
+- MediaPipe expects RGB while OpenCV reads BGR, so the colour conversion is needed for every frame.
+- Landmarks are normalized, so they have to be multiplied by the frame size before drawing.
+- Unpinned dependencies break projects: newer MediaPipe releases removed `mp.solutions`, which this app uses, so the version is now fixed in `requirements.txt`.
 
-## 🤝 Contributing
+I used the same idea in [VirtualKeyboardApp](https://github.com/Shy4n7/VirtualKeyboardApp) and [SpaceFlyGame](https://github.com/Shy4n7/SpaceFlyGame).
 
-Contributions are welcome! Feel free to submit issues or pull requests.
+## License
 
-## 📝 License
-
-This project is licensed under the MIT License.
-
-## 📧 Contact
-
-**Shyan**
-- GitHub: [@Shy4n7](https://github.com/Shy4n7)
-
----
-
-*Empowering interaction through vision*
+[MIT](LICENSE)
